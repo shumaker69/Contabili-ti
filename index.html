@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Contabili.TI — Unificado</title>
+<style>
+:root{
+  --bg:#0b0f16;
+  --text:#fff;
+  --accent:#14e3ff;
+  --accent-2:#00ffa6;
+  --node:#84f1ff;
+  --glow:0 0 12px rgba(20,227,255,.3),0 0 24px rgba(20,227,255,.2);
+  --glow-2:0 0 10px rgba(0,255,166,.25),0 0 22px rgba(0,255,166,.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{
+  height:100%;
+  font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color:var(--text);
+  background:var(--bg);
+  scroll-behavior:smooth;
+  /* evita que o cabeçalho cubra o alvo da âncora */
+  scroll-padding-top:84px;
+}
+body{overflow-x:hidden; line-height:1.6;}
+
+/* Fundo animado */
+.grid,.scan,.circuit{position:fixed; inset:0; pointer-events:none;}
+.grid{
+  z-index:0;
+  background:
+    linear-gradient(90deg, transparent 31px, #0f1726 32px, transparent 33px) 0 0/64px 64px,
+    linear-gradient(0deg, transparent 31px, #0f1726 32px, transparent 33px) 0 0/64px 64px,
+    radial-gradient(circle at 50% 50%, rgba(0,255,170,.03), transparent 40%);
+  filter:saturate(1.05) contrast(1);
+  animation:gridShift 18s linear infinite;
+}
+@keyframes gridShift{
+  from{background-position:0 0,0 0,0 0}
+  to{background-position:64px 64px,64px 64px,200% 0}
+}
+.scan{
+  z-index:1;
+  mix-blend-mode:screen;
+  background:linear-gradient(120deg, rgba(20,227,255,0) 0%, rgba(20,227,255,.05) 40%, rgba(20,227,255,0) 60%);
+  animation:sweep 7.5s ease-in-out infinite;
+  filter:blur(20px) opacity(.7);
+}
+@keyframes sweep{
+  0%{transform:translateX(-30%) translateY(-10%)}
+  50%{transform:translateX(20%) translateY(10%)}
+  100%{transform:translateX(70%) translateY(-15%)}
+}
+.circuit{
+  z-index:0;
+  opacity:.5;
+}
+@media(max-width:768px){
+  .circuit{ opacity:.35; }
+}
+svg{width:100%; height:100%; display:block;}
+.trace{fill:none; stroke-linecap:round; stroke-linejoin:round; filter: drop-shadow(var(--glow)); opacity:.5;}
+.trace.a{stroke: var(--accent); stroke-width:2; stroke-dasharray:6 14; stroke-dashoffset:0; animation: flow 2.6s linear infinite;}
+.trace.b{stroke: var(--accent-2); stroke-width:2; stroke-dasharray:4 18; stroke-dashoffset:0; animation: flow 3.8s linear infinite reverse; filter: drop-shadow(var(--glow-2));}
+@keyframes flow{to{stroke-dashoffset:-40;}}
+.node{fill: var(--node); filter: drop-shadow(var(--glow)); opacity:.6;}
+.node.pulse{animation: breathe 2.8s ease-in-out infinite;}
+@keyframes breathe{0%,100%{opacity:.5}50%{opacity:.8}}
+
+/* Cabeçalho fixo */
+header{
+  position:fixed;
+  top:0; left:0; right:0;
+  background:rgba(11,15,22,.9);
+  backdrop-filter: blur(8px);
+  padding:.6rem .9rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  z-index:10;
+  box-shadow:0 2px 10px rgba(0,0,0,.5);
+}
+header .brand{
+  display:flex; align-items:center; gap:.7rem;
+}
+header img{
+  /* ajuste o tamanho da logo aqui */
+  max-height:42px;
+  width:auto;
+  display:block;
+}
+header .tagline{
+  font-size:.95rem;
+  color:var(--accent);
+  opacity:.9;
+  line-height:1.1;
+}
+nav a{
+  color:var(--text);
+  text-decoration:none;
+  margin:0 .45rem;
+  font-weight:500;
+  font-size:.98rem;
+  transition:color .25s, text-shadow .25s, opacity .25s;
+  opacity:.9;
+}
+nav a:hover, nav a.ativo{
+  color:var(--accent);
+  text-shadow:0 0 8px var(--accent);
+  opacity:1;
+}
+
+/* Conteúdo principal */
+main{
+  position:relative;
+  z-index:2;
+  max-width:1200px;
+  margin:96px auto 0;
+  padding:1rem;
+}
+section{
+  background:rgba(11,15,22,.68);
+  padding:2rem;
+  border-radius:12px;
+  margin-bottom:3rem;
+  box-shadow:0 0 20px rgba(0,255,170,.12);
+}
+section h1, section h2{
+  color:var(--accent);
+  text-align:center;
+  margin-bottom:1rem;
+}
+section p, section li{margin-bottom:1rem; line-height:1.7;}
+section ul, section ol{padding-left:1.2rem;}
+section a{color:var(--accent); text-decoration:underline;}
+section a:hover{text-shadow:0 0 8px var(--accent);}
+
+/* Divisor neon entre seções */
+.divisor{
+  width:100%;
+  height:2px;
+  background:linear-gradient(90deg, transparent, var(--accent), transparent);
+  margin:2rem 0 2.4rem;
+  box-shadow:0 0 12px var(--accent);
+  opacity:.9;
+}
+
+/* Imagens responsivas dentro do conteúdo */
+main img{
+  max-width:100%;
+  height:auto;
+  display:block;
+  margin:20px auto;
+  border-radius:8px;
+  box-shadow:0 0 16px rgba(20,227,255,.15);
+}
+
+/* Rodapé */
+footer{
+  text-align:center;
+  font-size:.9rem;
+  margin-top:2rem;
+  opacity:.75;
+  padding-bottom:2rem;
+}
+
+/* Responsivo */
+@media(max-width:768px){
+  nav a{margin:0 .3rem; font-size:.9rem;}
+  section{padding:1.25rem;}
+  .tagline{display:none;}
+}
+</style>
+</head>
+<body>
+  <!-- Fundo -->
+  <div class="grid"></div>
+  <div class="scan"></div>
+
+  <!-- Circuito: 2 linhas subindo à esquerda + 2 descendo à direita -->
+  <div class="circuit" aria-hidden="true">
+    <svg viewBox="0 0 2000 1200" preserveAspectRatio="xMidYMid slice">
+      <!-- Esquerda (subindo) -->
+      <path class="trace a" d="M100 1100 V200 H300"/>
+      <path class="trace b" d="M200 1150 V250 H400"/>
+      <!-- Direita (descendo) -->
+      <path class="trace a" d="M1900 100 V1000 H1700"/>
+      <path class="trace b" d="M1800 150 V1050 H1600"/>
+      <!-- Nós pulsantes -->
+      <circle class="node pulse" cx="100" cy="1100" r="4"/>
+      <circle class="node pulse" cx="200" cy="1150" r="4.5"/>
+      <circle class="node pulse" cx="1900" cy="100" r="4"/>
+      <circle class="node pulse" cx="1800" cy="150" r="4.5"/>
+    </svg>
+  </div>
+
+  <!-- Cabeçalho -->
+  <header>
+    <div class="brand">
+      <img src="https://i.imgur.com/uw8uKkM.png" alt="Contabili.TI Logo" />
+      <span class="tagline">Tecnologia da Informação na Contabilidade</span>
+    </div>
+    <nav>
+      <a href="#inicial">Inicial</a>
+      <a href="#sic">SIC</a>
+      <a href="#lgpd">LGPD</a>
+      <a href="#controle">Controle Interno</a>
+      <a href="#etica">Ética</a>
+      <a href="#fraude">Fraude</a>
+      <a href="#erp">ERP</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Página Inicial -->
+    <section id="inicial">
+      <h2>Quem somos?</h2>
+      <p>Somos estudantes do 2° período do curso de Ciências Contábeis da UFPB, atualmente matriculados na disciplina de Tecnologia da Informação. Este site foi desenvolvido como parte de um projeto acadêmico que explora a interseção entre contabilidade e sistemas de informação.</p>
+      <p>Compreender o papel da tecnologia no contexto contábil é essencial para formar profissionais preparados para os desafios do mercado atual. Aqui apresentamos conteúdos e aplicações práticas sobre sistemas de informação na contabilidade moderna.</p>
+      <p>Nosso compromisso é aprender, compartilhar conhecimento e contribuir para uma visão integrada entre tecnologia e contabilidade.</p>
+    </section>
+
+    <div class="divisor"></div>
+
+    <!-- SIC -->
+    <section id="sic">
+      <h1>Sistema de Informação e Sistema de Informação Contábil</h1>
+      <p>Um sistema de informação pode ser definido como o conjunto integrado de pessoas, tecnologias, processos e recursos que trabalham juntos com o objetivo de coletar, processar, armazenar e distribuir informações. Esses sistemas transformam dados brutos em informações úteis, capazes de apoiar a tomada de decisões, o planejamento e o controle dentro das organizações.</p>
+      <p>Entre os diversos tipos de sistemas de informação, destaca-se o Sistema de Informação Contábil (SIC)Ele corresponde ao conjunto de procedimentos, controles e tecnologias utilizados para registrar, organizar e analisar os dados contábeis de uma empresa. Sua principal função é transformar registros financeiros em relatórios claros e objetivos, de forma que gestores, investidores e outros usuários possam compreender a situação econômica e patrimonial da organização.</p>
+
+      <h2>Categorias de Sistemas de Informação Contábil</h2>
+      <ol>
+        <li><strong>Sistemas de Processamento de Transações Contábeis</strong> – registram operações financeiras básicas.</li>
+        <li><strong>Sistemas de Informação Gerencial Contábil</strong> – fornecem relatórios detalhados para gestores.</li>
+        <li><strong>Sistemas de Apoio à Decisão Contábil</strong> – auxiliam em situações complexas com análises e simulações.</li>
+      </ol>
+
+      <h2>Importância dos Sistemas de Informação Contábil</h2>
+      <p>A importância dos sistemas de informação contábil é enorme para as organizações modernas.
+      Eles permitem maior confiabilidade e rapidez nos registros, reduzem erros humanos, integram
+      diferentes setores da empresa e geram informações estratégicas fundamentais para a gestão.
+    </p>
+    <p>
+      Além disso, são ferramentas indispensáveis para atender às exigências legais e fiscais,
+      garantindo a transparência e a credibilidade da empresa perante órgãos reguladores,
+      investidores e a sociedade em geral.
+    </p>
+
+    <p>
+      Como podemos ver, os sistemas de informação, especialmente os contábeis, são instrumentos
+      essenciais para transformar dados em conhecimento útil, contribuindo para a eficiência
+      administrativa, o controle financeiro e a tomada de decisões fundamentadas.
+    </p>
+    </section>
+
+    <div class="divisor"></div>
+
+    <!-- LGPD -->
+    <section id="lgpd">
+      <h1>A LGPD nas Organizações Contábeis</h1>
+      <p>A Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018) trouxe mudanças significativas na forma como empresas e organizações tratam informações de clientes, colaboradores e parceiros. No contexto da contabilidade, a LGPD assume um papel central, pois os escritórios contábeis lidam diariamente com dados sensíveis e estratégicos, como documentos de identificação, informações financeiras, declarações fiscais e registros trabalhistas.</p>
+
+      <h2>Direitos dos Titulares de Dados</h2>
+      <ul>
+        <li>Acesso às informações armazenadas;</li>
+        <li>Correção de dados incompletos ou desatualizados;</li>
+        <li>Eliminação de dados desnecessários;</li>
+        <li>Revogação do consentimento quando o uso não for mais necessário.</li>
+      </ul>
+
+      <p>Para os profissionais da contabilidade, isso representa a necessidade de investir em sistemas de gestão seguros, treinamentos internos, controles de acesso e políticas de governança de dados. O descumprimento da lei pode gerar multas severas e danos à reputação da organização.</p>
+<p>
+      Em contrapartida, a conformidade com a LGPD fortalece a confiança entre clientes e escritórios
+      contábeis, uma vez que transmite a mensagem de que a organização se preocupa não apenas com a
+      qualidade dos serviços prestados, mas também com a proteção e a privacidade das informações
+      que administra.
+    </p>
+
+    <p>
+      Portanto, a aplicação da LGPD nas organizações contábeis não deve ser vista apenas como uma
+      obrigação legal, mas como uma estratégia de valorização profissional e diferencial competitivo
+      no mercado.
+    </p>
+
+
+    </section>
+
+    <div class="divisor"></div>
+
+    <!-- Controle Interno -->
+    <section id="controle">
+      <h1>Controle Interno na Contabilidade</h1>
+      <p>O controle interno é um conjunto de políticas, procedimentos e práticas implementadas dentro de uma organização para proteger o patrimônio, garantir a confiabilidade das informações contábeis e assegurar o cumprimento das leis e normas aplicáveis. Ele funciona como um “sistema nervoso” da empresa, organizando e monitorando tudo o que acontece nos processos financeiros e administrativos.</p>
+
+      <h2>Características principais do controle interno</h2>
+      <ol>
+        <li><strong>Prevenção e detecção de erros e fraudes</strong> – ajuda a identificar falhas antes que prejudiquem a empresa.</li>
+        <li><strong>Segregação de funções</strong> – divide responsabilidades entre diferentes pessoas para evitar concentração de poder e reduzir riscos.</li>
+        <li><strong>Documentação e rastreabilidade</strong> – cada operação deve ter suporte em documentos que comprovem e justifiquem sua realização.</li>
+        <li><strong>Confiabilidade da informação</strong> – garante que os relatórios contábeis representem a realidade da empresa.</li>
+        <li><strong>Eficiência operacional</strong> – além da proteção, também melhora os processos internos.</li>
+      </ol>
+
+      <h2>Aplicação na contabilidade</h2>
+      <p>Na contabilidade, o controle interno atua diretamente na qualidade e veracidade das demonstrações financeiras. Por exemplo:</p>
+      <ul>
+        <li>Conferência de notas fiscais e documentos antes de lançar no sistema;</li>
+        <li>Aprovação de pagamentos por mais de um responsável;</li>
+        <li>Conciliação bancária periódica para evitar divergências;</li>
+        <li>Políticas de acesso ao sistema ERP, garantindo que apenas pessoas autorizadas registrem lançamentos.</li>
+      </ul>
+      <p>Assim, o contador e a administração podem confiar nas informações geradas, o que fortalece a transparência e a tomada de decisão.</p>
+
+      <h2>Exemplo prático</h2>
+      <p>Um caso clássico de falha de controle interno foi o escândalo da Enron (EUA, 2001). A empresa manipulava suas demonstrações financeiras e ocultava dívidas bilionárias por meio de práticas fraudulentas. A ausência de controles internos eficazes (aliada à conivência da auditoria externa) levou à falência da companhia e à criação da Lei Sarbanes-Oxley (SOX), que até hoje serve como marco regulatório no fortalecimento de controles internos e auditoria.</p>
+      <p>No Brasil, podemos citar a Petrobras durante a Operação Lava Jato, onde falhas e brechas em controles internos permitiram fraudes e desvios. Depois disso, a empresa reforçou suas práticas de governança e compliance.</p>
+    </section>
+
+    <div class="divisor"></div>
+
+    <!-- Ética -->
+    <section id="etica">
+      <h1>Ética na Contabilidade</h1>
+
+      <h2>O que é ética?</h2>
+      <p>Ética é o ramo da filosofia que estuda o que é certo ou errado, justo ou injusto, guiando o comportamento humano e as relações sociais. Trata-se de um conjunto de regras e preceitos de ordem valorativa e moral de um indivíduo, de um grupo social ou de uma sociedade.</p>
+
+      <h2>O que é ética no sentido contábil?</h2>
+      <p>É o conjunto de princípios e normas morais que orientam a conduta do profissional da contabilidade no exercício da sua função. Envolve <strong>transparência, integridade, responsabilidade e respeito às normas técnicas e legais</strong>, sempre visando proteger o interesse público e a confiabilidade das informações financeiras.</p>
+
+      <h2>Para que serve a ética contábil</h2>
+      <ul>
+        <li>Garantir a fidedignidade das demonstrações contábeis;</li>
+        <li>Evitar fraudes e manipulações de informações financeiras;</li>
+        <li>Proteger investidores, empresas, governo e sociedade;</li>
+        <li>Reforçar a credibilidade da profissão contábil.</li>
+      </ul>
+
+      <h2>Exemplo prático</h2>
+      <p>Um funcionário que tem acesso a informações e não compartilha dados confidenciais da empresa com concorrentes, mesmo recebendo propostas tentadoras. Isso demonstra <strong>lealdade, sigilo profissional e integridade</strong>.</p>
+
+      <h2>Caso real</h2>
+      <p>Um dos casos mais conhecidos foi o escândalo da <strong>Enron</strong> (2001, EUA), em que executivos e a auditoria (Arthur Andersen) manipularam balanços contábeis para esconder dívidas e inflar lucros. Isso levou à falência da empresa e ao fim da Arthur Andersen, marcando a contabilidade mundial sobre a importância da ética.</p>
+
+      <p><strong>Materiais de Apoio:</strong><br>
+        <a href="https://www.bbc.com/portuguese" target="_blank" rel="noopener">BBC Brasil – Caso Enron</a><br>
+        <a href="https://www.scielo.br/j/fun/a/L373KJHwbW4TcWk6Lcjyfvg/?format=html&lang=pt" target="_blank" rel="noopener">Matéria Completa (SciELO)</a><br>
+        <a href="https://youtube.com/playlist?list=PLuVaQIEfV3_o3L2fnS06PhxLL5YrCRzpT&si=5zUI1RKNDQSpPVu4" target="_blank" rel="noopener">Playlist de Reportagens no YouTube</a>
+      </p>
+    </section>
+
+    <div class="divisor"></div>
+
+    <!-- Fraude -->
+    <section id="fraude">
+      <h1>Fraude na Contabilidade</h1>
+
+      <h2>O que é fraude?</h2>
+      <p>Fraude é qualquer ato desonesto e intencional que envolve engano, manipulação de informações ou falsificação para obter uma vantagem indevida, seja ela financeira ou não. As fraudes podem incluir roubo de identidade, fraude financeira, falsificação de documentos e esquemas digitais, como o phishing, geralmente causando prejuízos às vítimas.</p>
+
+      <h2>Fraude no sentido contábil</h2>
+      <p>Fraude contábil é a manipulação intencional de registros e demonstrações financeiras, envolvendo falsificação de documentos, omissão de dados ou inserção de informações falsas. O objetivo é enganar terceiros e apresentar uma imagem distorcida da situação financeira de uma empresa.</p>
+
+      <h2>O que caracteriza a fraude contábil?</h2>
+      <ul>
+        <li><strong>Intencionalidade:</strong> A fraude é um ato premeditado, diferente de erros contábeis.</li>
+        <li><strong>Distorção da informação:</strong> Busca apresentar uma situação mais favorável do que a real.</li>
+        <li><strong>Dano a terceiros:</strong> Gera prejuízos a investidores, credores e à própria empresa.</li>
+      </ul>
+
+      <h2>Exemplos de fraudes contábeis</h2>
+      <ul>
+        <li>Inflação de receitas: registro de vendas inexistentes ou antecipação de receitas futuras.</li>
+        <li>Subestimação de despesas: ocultar ou adiar despesas para inflar resultados.</li>
+        <li>Manipulação de ativos: alterar valores de ativos para melhorar a posição financeira.</li>
+        <li>Omissão de informações relevantes: deixar de registrar operações importantes.</li>
+      </ul>
+
+      <h2>Motivações</h2>
+      <p>Entre as principais razões para a prática de fraudes estão: cumprimento de metas de desempenho, obtenção de bônus, valorização de ações, atração de investidores, ocultação de dívidas e até tentativa de evitar problemas fiscais.</p>
+
+      <h2>Consequências</h2>
+      <ul>
+        <li><strong>Sanções legais:</strong> multas, processos criminais e até prisão.</li>
+        <li><strong>Danos financeiros:</strong> perdas significativas para a empresa e investidores.</li>
+        <li><strong>Danos à reputação:</strong> perda de credibilidade perante o mercado.</li>
+      </ul>
+
+      <h2>Casos reais no Brasil</h2>
+      <ul>
+        <li><strong>Americanas (2023):</strong> inconsistências de mais de R$ 20 bilhões ligadas a operações de risco sacado.</li>
+        <li><strong>Via Varejo (2019):</strong> manipulações contábeis que levaram à suspensão das ações.</li>
+        <li><strong>Banco Panamericano:</strong> fraude bilionária descoberta em 2010 envolvendo créditos falsos.</li>
+        <li><strong>Banco Santos:</strong> escândalo em 2004 com manipulações e desvio de recursos.</li>
+      </ul>
+    </section>
+
+    <div class="divisor"></div>
+
+    <!-- ERP -->
+    <section id="erp">
+      <h1>Sistema ERP (Enterprise Resource Planning)</h1>
+
+      <h2>O que é um Sistema ERP?</h2>
+      <p>O Sistema ERP (Enterprise Resource Planning) é uma solução tecnológica que integra diferentes setores da empresa em um único ambiente, proporcionando maior agilidade, segurança e confiabilidade nas informações.</p>
+
+      <h2>Funções do ERP na Contabilidade</h2>
+      <p>No contexto da contabilidade financeira, o ERP organiza processos como:</p>
+      <ul>
+        <li>Contas a pagar e a receber</li>
+        <li>Gestão de custos</li>
+        <li>Tesouraria</li>
+        <li>Obrigações fiscais</li>
+        <li>Relatórios e auditoria</li>
+        <li>Planejamento financeiro</li>
+      </ul>
+
+      <h2>Benefícios do ERP</h2>
+      <p>Com essa integração, o sistema facilita o controle de dados, reduz erros, melhora a comunicação entre áreas e apoia a tomada de decisões estratégicas. Dessa forma, o ERP não é apenas um recurso de automação, mas um aliado fundamental para a gestão eficiente e para a sustentabilidade financeira das organizações.</p>
+
+      <h2>Visão Geral do ERP na Contabilidade</h2>
+      <p>A imagem abaixo apresenta as principais funcionalidades de um Sistema ERP integrado à contabilidade financeira:</p>
+      <img src="https://i.imgur.com/rubakbt.png" alt="Mapa de funções do ERP" />
+
+      <h2>Conclusão</h2>
+      <p>A adoção de um sistema ERP torna-se essencial para empresas que buscam otimizar processos, garantir a confiabilidade das informações e alcançar vantagem competitiva através de decisões baseadas em dados precisos e integrados.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>2025 - Contabili.TI ©</p>
+  </footer>
+
+<script>
+/* Destacar link ativo conforme a seção visível */
+const navLinks = [...document.querySelectorAll('header nav a')];
+const sections = [...document.querySelectorAll('main section')];
+
+const obs = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const id = entry.target.id;
+      navLinks.forEach(a=>{
+        a.classList.toggle('ativo', a.getAttribute('href') === `#${id}`);
+      });
+    }
+  });
+},{
+  root:null,
+  threshold:0.5
+});
+
+sections.forEach(sec=>obs.observe(sec));
+
+/* Em alguns navegadores móveis, o scroll-padding-top pode não ser respeitado em hash direto.
+   Este handler garante que o ajuste respeite a altura do header em âncoras. */
+function offsetScrollTo(targetId){
+  const el = document.getElementById(targetId);
+  if(!el) return;
+  const header = document.querySelector('header');
+  const y = el.getBoundingClientRect().top + window.pageYOffset - (header?.offsetHeight || 84) - 6;
+  window.scrollTo({ top: y, behavior: 'smooth' });
+}
+
+navLinks.forEach(a=>{
+  a.addEventListener('click', (e)=>{
+    const href = a.getAttribute('href')||'';
+    if(href.startsWith('#')){
+      e.preventDefault();
+      offsetScrollTo(href.replace('#',''));
+      history.replaceState(null, '', href);
+    }
+  });
+});
+
+/* Se a página abrir já com hash, ajustar posição após load */
+window.addEventListener('load', ()=>{
+  if(location.hash){
+    setTimeout(()=>offsetScrollTo(location.hash.replace('#','')), 50);
+  }
+});
+</script>
+</body>
+</html>
